@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Você, Meu Bem ✨</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fontes Google (Playfair Display para elegância + Plus Jakarta Sans para leitura confortável) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        wine: {
+                            950: '#120508',
+                            900: '#1f090f',
+                            800: '#350e19',
+                            700: '#521526',
+                            600: '#751f36',
+                        },
+                        gold: {
+                            200: '#f5e6c8',
+                            300: '#e8d0a0',
+                            400: '#d4af37',
+                            500: '#b89428',
+                        },
+                        cream: '#fdf8f3',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Estilos base e rolagem suave */
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            background-color: #120508;
+            color: #fdf8f3;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Animação do fundo com gradiente sutil */
+        .bg-romantic-gradient {
+            background: radial-gradient(circle at 20% 20%, #350e19 0%, #1a070c 45%, #120508 100%);
+        }
+
+        /* Efeito de Flip 3D para os cards de motivos */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1);
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        .card-flipped .transform-style-3d {
+            transform: rotateY(180deg);
+        }
+
+        /* Estilo de papel elegante para a Carta Aberta */
+        .paper-texture {
+            background-color: #fcf7f0;
+            background-image: 
+                linear-gradient(rgba(212, 175, 55, 0.08) 1px, transparent 1px),
+                radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.8), transparent 70%);
+            background-size: 100% 2rem, 100% 100%;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 0 40px rgba(212, 175, 55, 0.12);
+        }
+
+        /* Animação de pulso suave */
+        @keyframes softPulse {
+            0%, 100% { transform: scale(1); opacity: 0.9; }
+            50% { transform: scale(1.06); opacity: 1; }
+        }
+        .animate-soft-pulse {
+            animation: softPulse 2.8s ease-in-out infinite;
+        }
+
+        /* Animação de ondas sonoras do player */
+        @keyframes soundWave {
+            0%, 100% { height: 4px; }
+            50% { height: 14px; }
+        }
+        .wave-bar {
+            width: 3px;
+            background-color: #e8d0a0;
+            border-radius: 999px;
+            transition: height 0.2s ease;
+        }
+        .playing .wave-bar:nth-child(1) { animation: soundWave 1.1s ease-in-out infinite; }
+        .playing .wave-bar:nth-child(2) { animation: soundWave 0.8s ease-in-out 0.2s infinite; }
+        .playing .wave-bar:nth-child(3) { animation: soundWave 1.3s ease-in-out 0.4s infinite; }
+        .playing .wave-bar:nth-child(4) { animation: soundWave 0.9s ease-in-out 0.1s infinite; }
+
+        /* Fade in na rolagem */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Cursor de digitação */
+        .typing-cursor::after {
+            content: '|';
+            animation: blink 0.9s infinite;
+            color: #751f36;
+            font-weight: 400;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* Oculta scrollbar da tela inicial */
+        .no-scroll {
+            overflow: hidden;
+            height: 100vh;
+        }
+    </style>
+</head>
+<body class="bg-romantic-gradient min-h-screen font-sans antialiased selection:bg-gold-400/30 selection:text-gold-200 no-scroll">
+
+    <!-- Canvas de fundo com partículas e corações sutis -->
+    <canvas id="bg-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+    <!-- Canvas de confetes/corações para a celebração final -->
+    <canvas id="confetti-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-50"></canvas>
+
+    <!-- Player de Música Ambiente Sutil (Canto superior direito) -->
+    <button id="music-toggle" 
+            aria-label="Ligar ou desligar música ambiente"
+            class="fixed top-4 right-4 z-40 flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-wine-900/80 border border-gold-300/30 backdrop-blur-md shadow-lg hover:border-gold-300/70 transition-all duration-300 text-xs text-gold-200">
+        <div id="sound-bars" class="flex items-end gap-0.5 h-3.5">
+            <div class="wave-bar h-1"></div>
+            <div class="wave-bar h-2"></div>
+            <div class="wave-bar h-1.5"></div>
+            <div class="wave-bar h-1"></div>
+        </div>
+        <span id="music-label" class="font-medium tracking-wide">Som: Off</span>
+    </button>
+
+    <!-- Notificação Toast personalizada (substitui alert) -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-wine-800/95 border border-gold-300/50 text-gold-200 text-sm shadow-2xl backdrop-blur-md opacity-0 pointer-events-none transition-all duration-300 transform translate-y-4">
+        Mensagem copiada com sucesso! 💌
+    </div>
+
+    <!-- =========================================================
+         1. TELA INICIAL (HERO / ENVELOPE DE ENTRADA)
+         ========================================================= -->
+    <section id="intro-screen" class="fixed inset-0 z-30 flex flex-col items-center justify-center px-6 text-center bg-romantic-gradient transition-all duration-1000 ease-in-out">
+        <div class="max-w-xl mx-auto relative z-10">
+            <!-- Detalhe ornamental superior -->
+            <div class="flex items-center justify-center gap-3 mb-6 opacity-80">
+                <span class="w-12 h-px bg-gradient-to-r from-transparent to-gold-300"></span>
+                <svg class="w-5 h-5 text-gold-300 animate-soft-pulse" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+                <span class="w-12 h-px bg-gradient-to-l from-transparent to-gold-300"></span>
+            </div>
+
+            <p class="text-gold-300/90 uppercase tracking-[0.25em] text-xs sm:text-sm mb-4 font-light">
+                Feito especialmente para você
+            </p>
+            
+            <!-- EDITE AQUI: Título principal -->
+            <h1 class="font-serif text-4xl sm:text-6xl font-semibold leading-tight text-cream mb-5">
+                Tem coisas que eu <span class="italic text-gold-200">preciso te dizer...</span>
+            </h1>
+
+            <p class="text-cream/75 text-sm sm:text-base max-w-md mx-auto mb-10 leading-relaxed font-light">
+                Preparei um cantinho só nosso para guardar um pouco do que eu sinto quando penso em você.
+            </p>
+
+            <!-- Botão de Abertura -->
+            <button id="open-surprise-btn" 
+                    class="group relative inline-flex items-center gap-3 px-8 py-4 rounded-full bg-gradient-to-r from-wine-700 via-wine-600 to-wine-700 border border-gold-300/50 text-gold-200 font-medium tracking-wide shadow-[0_10px_35px_rgba(117,31,54,0.55)] hover:shadow-[0_14px_45px_rgba(212,175,55,0.28)] hover:scale-[1.03] active:scale-95 transition-all duration-300">
+                <span>Abrir minha surpresa</span>
+                <svg class="w-5 h-5 text-gold-300 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                </svg>
+            </button>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         CONTEÚDO PRINCIPAL (REVELADO APÓS CLICAR EM ABRIR)
+         ========================================================= -->
+    <main id="main-content" class="relative z-10 hidden opacity-0 transition-opacity duration-1000 pb-24">
+
+        <!-- Cabeçalho suave -->
+        <header class="pt-20 pb-12 px-6 text-center max-w-3xl mx-auto">
+            <span class="inline-block px-4 py-1.5 rounded-full bg-wine-800/70 border border-gold-300/25 text-gold-300 text-xs tracking-[0.2em] uppercase mb-5">
+                Para a pessoa mais especial
+            </span>
+            <h2 class="font-serif text-3xl sm:text-5xl text-cream font-semibold mb-4">
+                Você transforma os dias comuns em <span class="italic text-gold-200">favoritos</span>
+            </h2>
+            <p class="text-cream/70 text-sm sm:text-base font-light max-w-xl mx-auto">
+                Role devagarinho, toque nos cards e aproveite cada detalhe que eu preparei com carinho.
+            </p>
+        </header>
+
+        <!-- =========================================================
+             2. SEÇÃO: MOTIVOS PELOS QUAIS VOCÊ É ESPECIAL (CARDS FLIP)
+             ========================================================= -->
+        <section class="py-14 px-5 sm:px-8 max-w-5xl mx-auto reveal">
+            <div class="text-center mb-10">
+                <h3 class="font-serif text-2xl sm:text-4xl text-gold-200 mb-2">Motivos pelos quais você é especial</h3>
+                <p class="text-xs sm:text-sm text-cream/60">Toque ou clique em cada card para revelar ✨</p>
+            </div>
+
+            <!-- Grid de cards gerado via JS (fácil de editar abaixo no script) -->
+            <div id="reasons-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <!-- Inserido dinamicamente -->
+            </div>
+        </section>
+
+        <!-- Divisor ornamental -->
+        <div class="flex items-center justify-center gap-4 my-10 opacity-50">
+            <span class="w-20 sm:w-32 h-px bg-gradient-to-r from-transparent to-gold-300"></span>
+            <span class="text-gold-300 text-sm">✦</span>
+            <span class="w-20 sm:w-32 h-px bg-gradient-to-l from-transparent to-gold-300"></span>
+        </div>
+
+        <!-- =========================================================
+             3. SEÇÃO: NOSSA LINHA DO TEMPO / MOMENTOS
+             ========================================================= -->
+        <section class="py-14 px-5 sm:px-8 max-w-4xl mx-auto reveal">
+            <div class="text-center mb-14">
+                <h3 class="font-serif text-2xl sm:text-4xl text-gold-200 mb-2">Nossa Linha do Tempo</h3>
+                <p class="text-xs sm:text-sm text-cream/60">Pequenos capítulos que fazem eu gostar ainda mais da nossa história</p>
+            </div>
+
+            <!-- Container da Timeline Vertical -->
+            <div class="relative">
+                <!-- Linha central (desktop) / lateral esquerda (mobile) -->
+                <div class="absolute left-4 md:left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-transparent via-gold-300/40 to-transparent md:-translate-x-1/2"></div>
+
+                <div id="timeline-container" class="space-y-12">
+                    <!-- Inserido dinamicamente via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Divisor ornamental -->
+        <div class="flex items-center justify-center gap-4 my-10 opacity-50">
+            <span class="w-20 sm:w-32 h-px bg-gradient-to-r from-transparent to-gold-300"></span>
+            <span class="text-gold-300 text-sm">✦</span>
+            <span class="w-20 sm:w-32 h-px bg-gradient-to-l from-transparent to-gold-300"></span>
+        </div>
+
+        <!-- =========================================================
+             4. SEÇÃO: CARTA ABERTA
+             ========================================================= -->
+        <section id="letter-section" class="py-14 px-5 sm:px-8 max-w-2xl mx-auto reveal">
+            <div class="text-center mb-8">
+                <h3 class="font-serif text-2xl sm:text-4xl text-gold-200 mb-2">Carta Aberta</h3>
+                <p class="text-xs sm:text-sm text-cream/60">Algumas palavras que eu queria que você guardasse</p>
+            </div>
+
+            <!-- Papel da carta -->
+            <div class="paper-texture rounded-2xl p-7 sm:p-12 text-wine-950 relative overflow-hidden">
+                <!-- Selo/Detalhe no topo direito -->
+                <div class="absolute top-5 right-6 text-wine-700/20 font-serif text-5xl select-none">”</div>
+                
+                <div class="flex items-center justify-between border-b border-wine-800/15 pb-4 mb-6">
+                    <span class="font-serif italic text-wine-800 text-lg">Meu bem,</span>
+                    <span class="text-xs text-wine-800/60 tracking-widest uppercase">Com carinho</span>
+                </div>
+
+                <!-- Texto com efeito de digitação -->
+                <div id="typed-letter" class="font-serif text-base sm:text-lg leading-8 text-wine-900 min-h-[240px] whitespace-pre-line"></div>
+
+                <div class="mt-8 pt-5 border-t border-wine-800/15 flex items-center justify-between">
+                    <button id="replay-letter-btn" class="text-xs text-wine-700/70 hover:text-wine-900 underline underline-offset-4 transition-colors">
+                        Ler novamente
+                    </button>
+                    <p class="font-serif italic text-wine-800 text-lg">— Seu admirador</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             5. SEÇÃO: MINI-JOGO INTERATIVO ("ACEITA UM ENCONTRO?")
+             ========================================================= -->
+        <section id="game-section" class="py-16 px-5 sm:px-8 max-w-xl mx-auto text-center reveal">
+            <div id="proposal-card" class="rounded-3xl bg-wine-900/70 border border-gold-300/30 backdrop-blur-md p-8 sm:p-12 shadow-2xl relative overflow-hidden">
+                
+                <!-- Brilho suave no topo -->
+                <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-64 h-64 bg-gold-400/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div id="question-state" class="relative z-10">
+                    <div class="text-4xl mb-4 animate-soft-pulse">🌹</div>
+                    <h3 class="font-serif text-3xl sm:text-4xl text-cream font-semibold mb-3">
+                        E aí, me dá uma chance?
+                    </h3>
+                    <p class="text-cream/75 text-sm sm:text-base mb-9 leading-relaxed">
+                        Você aceita um encontro comigo? Eu prometo escolher um lugar incrível, boas risadas e a melhor companhia.
+                    </p>
+
+                    <!-- Área dos botões -->
+                    <div id="buttons-area" class="relative min-h-[120px] flex flex-col sm:flex-row items-center justify-center gap-4">
+                        <!-- Botão SIM -->
+                        <button id="yes-btn" 
+                                class="z-20 px-9 py-4 rounded-full bg-gradient-to-r from-gold-400 to-gold-300 text-wine-950 font-semibold tracking-wide shadow-[0_8px_30px_rgba(212,175,55,0.4)] hover:scale-105 active:scale-95 transition-all duration-300 text-base">
+                            Sim, eu aceito! ✨
+                        </button>
+
+                        <!-- Botão NÃO (Fugitivo) -->
+                        <button id="no-btn" 
+                                class="px-7 py-3 rounded-full bg-wine-800/90 border border-cream/20 text-cream/70 font-medium text-sm transition-all duration-200 hover:bg-wine-700 select-none touch-none">
+                            Não...
+                        </button>
+                    </div>
+                    <p id="no-hint" class="text-xs text-gold-200/70 mt-4 h-4 italic transition-opacity"></p>
+                </div>
+
+                <!-- Estado de Sucesso (Após clicar em SIM) -->
+                <div id="success-state" class="hidden relative z-10 py-4">
+                    <div class="text-5xl mb-4">🥂✨</div>
+                    <h3 class="font-serif text-3xl sm:text-4xl text-gold-200 font-semibold mb-3">
+                        Sabia que você ia dizer sim!
+                    </h3>
+                    <p class="text-cream/85 text-sm sm:text-base leading-relaxed mb-8">
+                        Agora é oficial: nosso encontro está marcado! Já pode ir escolhendo seu look favorito porque o resto eu resolvo com muito carinho.
+                    </p>
+
+                    <!-- Ações de confirmação -->
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                        <a id="whatsapp-btn" href="#" target="_blank" rel="noopener noreferrer"
+                           class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#25D366] text-wine-950 font-semibold text-sm shadow-lg hover:brightness-110 active:scale-95 transition-all">
+                            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                                <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+                            </svg>
+                            <span>Mandar no WhatsApp</span>
+                        </a>
+
+                        <button id="copy-reply-btn"
+                                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-wine-800 border border-gold-300/40 text-gold-200 font-medium text-sm hover:bg-wine-700 active:scale-95 transition-all">
+                            <span>Copiar resposta</span>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Rodapé minimalista -->
+        <footer class="text-center pt-10 px-6 text-cream/40 text-xs">
+            <p>Feito com ♥ só para ver seu sorriso.</p>
+        </footer>
+    </main>
+
+    <!-- =========================================================
+         JAVASCRIPT - FÁCIL DE PERSONALIZAR LOGO NO INÍCIO
+         ========================================================= -->
+    <script>
+        /* =========================================================
+           1. CONFIGURAÇÕES PERSONALIZÁVEIS (EDITE AQUI!)
+           ========================================================= */
+        const CONFIG = {
+            // Número do WhatsApp com DDI e DDD (apenas números). Ex: '5548999999999'
+            // Se deixar vazio '', ele abre o WhatsApp para ela escolher o contato.
+            whatsappNumber: '', 
+            
+            // Mensagem automática quando ela clicar em "Mandar no WhatsApp"
+            whatsappMessage: 'Oi! Eu vi a surpresa linda que você fez e... SIM, eu aceito o encontro! ✨🌹',
+
+            // Cards de "Motivos pelos quais você é especial"
+            reasons: [
+                {
+                    icon: '✨',
+                    title: 'Seu Sorriso',
+                    subtitle: 'Toque para ler',
+                    text: 'É o tipo de sorriso que ilumina qualquer ambiente e faz eu esquecer todos os problemas do dia em segundos.'
+                },
+                {
+                    icon: '🌹',
+                    title: 'Seu Jeito',
+                    subtitle: 'Toque para ler',
+                    text: 'A forma leve, autêntica e carinhosa como você enxerga a vida torna estar perto de você algo único.'
+                },
+                {
+                    icon: '🌙',
+                    title: 'Sua Companhia',
+                    subtitle: 'Toque para ler',
+                    text: 'Seja rindo de qualquer bobeira ou em silêncio, qualquer lugar vira meu lugar favorito quando você está lá.'
+                },
+                {
+                    icon: '💫',
+                    title: 'Como Muda Meu Dia',
+                    subtitle: 'Toque para ler',
+                    text: 'Uma simples mensagem sua já é capaz de melhorar meu humor e deixar meu dia muito mais bonito.'
+                }
+            ],
+
+            // Itens da Linha do Tempo (Substitua os links de imagem pelas suas fotos reais!)
+            timeline: [
+                {
+                    date: 'Capítulo 01',
+                    title: 'Quando eu te notei de verdade',
+                    text: 'Foi naquele instante que eu percebi que havia algo diferente em você. Uma energia boa que me deu vontade de conhecer cada detalhe.',
+                    image: 'https://placehold.co/600x400/350e19/f5e6c8?text=Nossa+Foto+1'
+                },
+                {
+                    date: 'Capítulo 02',
+                    title: 'As nossas melhores conversas',
+                    text: 'O tempo parece voar quando a gente conversa. Entre risadas e assuntos aleatórios, fui me encantando cada vez mais.',
+                    image: 'https://placehold.co/600x400/521526/f5e6c8?text=Nossa+Foto+2'
+                },
+                {
+                    date: 'Capítulo 03',
+                    title: 'O próximo capítulo',
+                    text: 'Ainda temos tantos lugares para ir, fotos para tirar e memórias para construir. E eu quero muito viver isso com você.',
+                    image: 'https://placehold.co/600x400/2a0b14/f5e6c8?text=Nossa+Foto+3'
+                }
+            ],
+
+            // Texto da Carta Aberta
+            letterText: `Eu fiquei pensando em uma forma de te mostrar o quanto você é importante para mim, sem parecer algo comum.
+
+A verdade é que, desde que você entrou nos meus dias, tudo ficou um pouco mais leve, mais bonito e mais colorido. Eu admiro a mulher incrível que você é, a forma como você fala das coisas que ama e a paz que você me transmite.
+
+Não sei o que o futuro reserva, mas sei que hoje a minha parte favorita da rotina é ter você por perto. Obrigado por ser exatamente quem você é.`
+        };
+
+        /* =========================================================
+           2. RENDERIZAÇÃO DOS CARDS E TIMELINE
+           ========================================================= */
+        function renderContent() {
+            // Renderiza os cards giratórios
+            const grid = document.getElementById('reasons-grid');
+            grid.innerHTML = CONFIG.reasons.map((item, idx) => `
+                <div class="perspective-1000 h-56 sm:h-64 cursor-pointer group" onclick="this.classList.toggle('card-flipped')" role="button" tabindex="0" aria-label="Card ${item.title}">
+                    <div class="transform-style-3d relative w-full h-full">
+                        <!-- Frente do Card -->
+                        <div class="backface-hidden absolute inset-0 rounded-2xl bg-wine-900/75 border border-gold-300/25 p-6 flex flex-col items-center justify-center text-center shadow-xl group-hover:border-gold-300/60 transition-colors">
+                            <span class="text-3xl mb-3">${item.icon}</span>
+                            <h4 class="font-serif text-xl text-gold-200 mb-1.5">${item.title}</h4>
+                            <span class="text-[11px] uppercase tracking-widest text-cream/50">${item.subtitle}</span>
+                        </div>
+                        <!-- Verso do Card -->
+                        <div class="backface-hidden rotate-y-180 absolute inset-0 rounded-2xl bg-gradient-to-br from-wine-700 to-wine-900 border border-gold-300/60 p-6 flex flex-col items-center justify-center text-center shadow-2xl">
+                            <p class="font-serif italic text-cream/95 text-sm sm:text-base leading-relaxed">"${item.text}"</p>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Renderiza a Linha do Tempo
+            const timelineContainer = document.getElementById('timeline-container');
+            timelineContainer.innerHTML = CONFIG.timeline.map((item, idx) => {
+                const isEven = idx % 2 === 0;
+                return `
+                <div class="relative flex flex-col md:flex-row items-start md:items-center ${isEven ? 'md:flex-row-reverse' : ''}">
+                    <!-- Ponto dourado na linha -->
+                    <div class="absolute left-4 md:left-1/2 w-3.5 h-3.5 rounded-full bg-gold-300 border-4 border-wine-950 -translate-x-1/2 mt-2 md:mt-0 shadow-[0_0_12px_rgba(212,175,55,0.8)] z-10"></div>
+                    
+                    <!-- Espaço vazio no desktop para alternar os lados -->
+                    <div class="hidden md:block md:w-1/2"></div>
+
+                    <!-- Card do momento -->
+                    <div class="w-full md:w-1/2 pl-12 md:pl-0 ${isEven ? 'md:pr-10' : 'md:pl-10'}">
+                        <div class="rounded-2xl overflow-hidden bg-wine-900/70 border border-gold-300/20 shadow-xl hover:border-gold-300/45 transition-all duration-300">
+                            <div class="aspect-[16/10] w-full overflow-hidden bg-wine-950">
+                                <img src="${item.image}" 
+                                     alt="${item.title}"
+                                     loading="lazy"
+                                     onerror="this.src='https://placehold.co/600x400/350e19/f5e6c8?text=Momento+Especial'"
+                                     class="w-full h-full object-cover hover:scale-105 transition-transform duration-700">
+                            </div>
+                            <div class="p-5 sm:p-6">
+                                <span class="text-xs uppercase tracking-[0.2em] text-gold-300/90 font-medium">${item.date}</span>
+                                <h4 class="font-serif text-xl sm:text-2xl text-cream mt-1 mb-2">${item.title}</h4>
+                                <p class="text-cream/75 text-sm leading-relaxed font-light">${item.text}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+
+            // Configura link do WhatsApp
+            const waBtn = document.getElementById('whatsapp-btn');
+            const encodedMsg = encodeURIComponent(CONFIG.whatsappMessage);
+            waBtn.href = CONFIG.whatsappNumber 
+                ? `https://wa.me/${CONFIG.whatsappNumber}?text=${encodedMsg}`
+                : `https://wa.me/?text=${encodedMsg}`;
+        }
+
+        /* =========================================================
+           3. ÁUDIO AMBIENTE SUAVE (WEB AUDIO API)
+           ========================================================= */
+        let audioCtx = null;
+        let isPlaying = false;
+        let chordInterval = null;
+
+        function startAmbientMusic() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            // Progressão de acordes romântica e bem suave (Hz)
+            const chords = [
+                [220.00, 261.63, 329.63, 392.00], // Am7
+                [174.61, 220.00, 261.63, 329.63], // Fmaj7
+                [196.00, 246.94, 293.66, 392.00], // G6
+                [164.81, 196.00, 246.94, 329.63], // Em7
+            ];
+            let step = 0;
+
+            const playChord = () => {
+                if (!isPlaying || !audioCtx) return;
+                const notes = chords[step % chords.length];
+                const now = audioCtx.currentTime;
+
+                notes.forEach((freq, i) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + i * 0.12);
+
+                    gain.gain.setValueAtTime(0.0001, now + i * 0.12);
+                    gain.gain.exponentialRampToValueAtTime(0.025, now + i * 0.12 + 0.8);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.12 + 4.2);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + i * 0.12);
+                    osc.stop(now + i * 0.12 + 4.5);
+                });
+                step++;
+            };
+
+            playChord();
+            chordInterval = setInterval(playChord, 4200);
+        }
+
+        function toggleMusic() {
+            const btn = document.getElementById('sound-bars');
+            const label = document.getElementById('music-label');
+            isPlaying = !isPlaying;
+
+            if (isPlaying) {
+                btn.classList.add('playing');
+                label.textContent = 'Som: On';
+                try {
+                    startAmbientMusic();
+                } catch (e) {
+                    console.warn('Áudio não suportado neste navegador:', e);
+                }
+            } else {
+                btn.classList.remove('playing');
+                label.textContent = 'Som: Off';
+                if (chordInterval) clearInterval(chordInterval);
+            }
+        }
+
+        document.getElementById('music-toggle').addEventListener('click', toggleMusic);
+
+        /* =========================================================
+           4. TRANSIÇÃO DA TELA INICIAL
+           ========================================================= */
+        document.getElementById('open-surprise-btn').addEventListener('click', () => {
+            const intro = document.getElementById('intro-screen');
+            const main = document.getElementById('main-content');
+
+            intro.classList.add('opacity-0', 'scale-105', 'pointer-events-none');
+            document.body.classList.remove('no-scroll');
+            main.classList.remove('hidden');
+
+            // Inicia a música suavemente na interação do usuário se quiser
+            if (!isPlaying) {
+                toggleMusic();
+            }
+
+            setTimeout(() => {
+                intro.style.display = 'none';
+                main.classList.remove('opacity-0');
+                observeReveals();
+            }, 600);
+        });
+
+        /* =========================================================
+           5. EFEITO DE DIGITAÇÃO DA CARTA
+           ========================================================= */
+        let typingTimer = null;
+        let letterStarted = false;
+
+        function startTypingLetter() {
+            if (typingTimer) clearInterval(typingTimer);
+            const container = document.getElementById('typed-letter');
+            container.textContent = '';
+            container.classList.add('typing-cursor');
+
+            const text = CONFIG.letterText;
+            let i = 0;
+            typingTimer = setInterval(() => {
+                container.textContent += text.charAt(i);
+                i++;
+                if (i >= text.length) {
+                    clearInterval(typingTimer);
+                    container.classList.remove('typing-cursor');
+                }
+            }, 28);
+        }
+
+        document.getElementById('replay-letter-btn').addEventListener('click', startTypingLetter);
+
+        /* =========================================================
+           6. INTERSECTION OBSERVER (REVEAL NA ROLAGEM)
+           ========================================================= */
+        function observeReveals() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        if (entry.target.id === 'letter-section' && !letterStarted) {
+                            letterStarted = true;
+                            setTimeout(startTypingLetter, 400);
+                        }
+                    }
+                });
+            }, { threshold: 0.15 });
+
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        }
+
+        /* =========================================================
+           7. MINI-JOGO: BOTÃO "NÃO" FUGITIVO + CONFETES
+           ========================================================= */
+        const noBtn = document.getElementById('no-btn');
+        const yesBtn = document.getElementById('yes-btn');
+        const noHint = document.getElementById('no-hint');
+        const area = document.getElementById('buttons-area');
+        let noAttempts = 0;
+
+        const hints = [
+            'Opa, errou! 😂',
+            'Tem certeza mesmo? 👀',
+            'Esse botão tá meio tímido...',
+            'Tenta o outro botão, ele é mais legal! ✨',
+            'Desiste, você já sabe a resposta 😉'
+        ];
+
+        function moveNoButton(e) {
+            if (e) e.preventDefault();
+            noAttempts++;
+            
+            const maxX = Math.max(40, area.clientWidth - noBtn.offsetWidth);
+            const maxY = Math.max(20, area.clientHeight - noBtn.offsetHeight);
+
+            const randomX = Math.floor(Math.random() * maxX) - (maxX / 2);
+            const randomY = Math.floor(Math.random() * 80) - 40;
+            const scale = Math.max(0.65, 1 - noAttempts * 0.06);
+
+            noBtn.style.position = 'relative';
+            noBtn.style.transform = `translate(${randomX}px, ${randomY}px) scale(${scale})`;
+
+            // Aumenta sutilmente o botão Sim para ficar mais irresistível
+            const yesScale = Math.min(1.22, 1 + noAttempts * 0.04);
+            yesBtn.style.transform = `scale(${yesScale})`;
+
+            noHint.textContent = hints[Math.min(noAttempts - 1, hints.length - 1)];
+        }
+
+        noBtn.addEventListener('mouseenter', moveNoButton);
+        noBtn.addEventListener('touchstart', moveNoButton, { passive: false });
+        noBtn.addEventListener('click', moveNoButton);
+
+        // Clique em SIM!
+        yesBtn.addEventListener('click', () => {
+            document.getElementById('question-state').classList.add('hidden');
+            document.getElementById('success-state').classList.remove('hidden');
+            launchConfetti();
+        });
+
+        // Copiar resposta (compatível com iFrames)
+        document.getElementById('copy-reply-btn').addEventListener('click', () => {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = CONFIG.whatsappMessage;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast('Resposta copiada! Agora é só me mandar 💌');
+            } catch (err) {
+                showToast('Não foi possível copiar automaticamente.');
+            }
+            document.body.removeChild(tempInput);
+        });
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 3000);
+        }
+
+        /* =========================================================
+           8. ANIMAÇÃO DE FUNDO (BRILHOS E CORAÇÕES SUTIS)
+           ========================================================= */
+        const bgCanvas = document.getElementById('bg-canvas');
+        const bgCtx = bgCanvas.getContext('2d');
+        let bgParticles = [];
+
+        function resizeCanvases() {
+            bgCanvas.width = window.innerWidth;
+            bgCanvas.height = window.innerHeight;
+            const cCanvas = document.getElementById('confetti-canvas');
+            cCanvas.width = window.innerWidth;
+            cCanvas.height = window.innerHeight;
+        }
+
+        function initBgParticles() {
+            bgParticles = [];
+            const count = Math.min(45, Math.floor(window.innerWidth / 25));
+            for (let i = 0; i < count; i++) {
+                bgParticles.push({
+                    x: Math.random() * bgCanvas.width,
+                    y: Math.random() * bgCanvas.height,
+                    size: Math.random() * 2.5 + 1,
+                    speedY: Math.random() * 0.4 + 0.15,
+                    opacity: Math.random() * 0.5 + 0.15,
+                    isHeart: Math.random() > 0.72
+                });
+            }
+        }
+
+        function drawBg() {
+            bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+            bgParticles.forEach(p => {
+                p.y -= p.speedY;
+                if (p.y < -15) {
+                    p.y = bgCanvas.height + 15;
+                    p.x = Math.random() * bgCanvas.width;
+                }
+
+                bgCtx.globalAlpha = p.opacity;
+                bgCtx.fillStyle = p.isHeart ? '#e8a0b0' : '#f5e6c8';
+
+                if (p.isHeart) {
+                    bgCtx.font = `${p.size * 5}px serif`;
+                    bgCtx.fillText('♥', p.x, p.y);
+                } else {
+                    bgCtx.beginPath();
+                    bgCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    bgCtx.fill();
+                }
+            });
+            bgCtx.globalAlpha = 1;
+            requestAnimationFrame(drawBg);
+        }
+
+        /* =========================================================
+           9. CHUVA DE CONFETES / CORAÇÕES
+           ========================================================= */
+        function launchConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            const colors = ['#d4af37', '#f5e6c8', '#e8a0b0', '#ff6b8b', '#751f36'];
+            const pieces = [];
+
+            for (let i = 0; i < 120; i++) {
+                pieces.push({
+                    x: canvas.width / 2,
+                    y: canvas.height / 2 + 40,
+                    vx: (Math.random() - 0.5) * 14,
+                    vy: (Math.random() - 0.85) * 15,
+                    size: Math.random() * 8 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    gravity: 0.28,
+                    rotation: Math.random() * Math.PI * 2,
+                    vRot: (Math.random() - 0.5) * 0.2,
+                    isHeart: Math.random() > 0.55,
+                    life: 1
+                });
+            }
+
+            function animateConfetti() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                let active = 0;
+                pieces.forEach(p => {
+                    if (p.life <= 0) return;
+                    active++;
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += p.gravity;
+                    p.rotation += p.vRot;
+                    p.life -= 0.008;
+
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rotation);
+                    ctx.globalAlpha = Math.max(0, p.life);
+                    ctx.fillStyle = p.color;
+
+                    if (p.isHeart) {
+                        ctx.font = `${p.size * 2.1}px serif`;
+                        ctx.fillText('♥', -p.size / 2, p.size / 2);
+                    } else {
+                        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                    }
+                    ctx.restore();
+                });
+
+                if (active > 0) {
+                    requestAnimationFrame(animateConfetti);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            animateConfetti();
+        }
+
+        // Inicialização ao carregar a janela
+        window.addEventListener('resize', () => {
+            resizeCanvases();
+            initBgParticles();
+        });
+
+        window.onload = function () {
+            renderContent();
+            resizeCanvases();
+            initBgParticles();
+            drawBg();
+        };
+    </script>
+</body>
+</html>
